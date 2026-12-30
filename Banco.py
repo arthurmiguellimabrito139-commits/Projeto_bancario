@@ -1,6 +1,4 @@
-
-
-menu = """
+MENU = """
 
 Escolha uma opção:
 
@@ -12,60 +10,79 @@ Escolha uma opção:
 
 """
 
-saldo = 0
-limite = 500
-extrato = ""
-numero_saques = 0
-LIMIT_SAQUES = 3
+LIMITE_POR_SAQUE = 500
+LIMITE_SAQUES = 3
 
 
-while True:
+def depositar(conta):
+    print("Depósito")
+    valor = float(input("Digite o valor do depósito: "))
 
-    opcao = input(menu)
+    if valor <= 0:
+        print("Valor inválido para depósito.")
+        return
 
-    if opcao == "d":
-        print("Depósito")
-        valor_a_depositar = float(input("Digite o valor do depósito: "))
-        if valor_a_depositar <= 0:
-            print("Valor inválido para depósito.")
+    conta["saldo"] += valor
+    conta["extrato"] += f"Depósito: R$ {valor:.2f}\n"
+    print(f"Depósito de R$ {valor:.2f} realizado com sucesso.")
+
+
+def validar_saque(conta, valor):
+    if conta["numero_saques"] >= LIMITE_SAQUES:
+        return "Limite de saques atingido."
+    if valor <= 0:
+        return "Valor inválido para saque."
+    if valor > LIMITE_POR_SAQUE:
+        return "Valor do saque excede o limite."
+    if valor > conta["saldo"]:
+        return "Saldo insuficiente."
+    return None
+
+
+def sacar(conta):
+    print("Saque")
+    valor = float(input("Digite o valor do saque: "))
+
+    erro = validar_saque(conta, valor)
+    if erro:
+        print(erro)
+        return
+
+    conta["saldo"] -= valor
+    conta["extrato"] += f"Saque: R$ {valor:.2f}\n"
+    conta["numero_saques"] += 1
+    print(f"Saque de R$ {valor:.2f} realizado com sucesso.")
+
+
+def mostrar_extrato(conta):
+    print("\nExtrato bancário")
+    print("-------------------------")
+    print(conta["extrato"] or "Não foram realizadas movimentações.")
+    print(f"Saldo atual: R$ {conta['saldo']:.2f}")
+    print("-------------------------")
+
+
+def main():
+    conta = {"saldo": 0, "extrato": "", "numero_saques": 0}
+
+    opcoes = {
+        "d": depositar,
+        "s": sacar,
+        "e": mostrar_extrato,
+    }
+
+    while True:
+        opcao = input(MENU)
+
+        if opcao == "q":
+            print("Saindo...")
+            break
+
+        if opcao in opcoes:
+            opcoes[opcao](conta)
         else:
-            saldo += valor_a_depositar
-            extrato += f"Depósito: R$ {valor_a_depositar:.2f}\n"
-        continue
+            print("Opção inválida.")
 
-    elif opcao == "s":
-        print("Saque")
-        valor_a_sacar = float(input("Digite o valor do saque: "))
 
-        if numero_saques >= LIMIT_SAQUES:
-            print("Limite de saques atingido.")
-        elif valor_a_sacar > limite:
-            print("Valor do saque excede o limite.")
-        elif valor_a_sacar > saldo:
-            print("Saldo insuficiente.")
-        else:
-            saldo -= valor_a_sacar
-            extrato += f"Saque: R$ {valor_a_sacar:.2f}\n"
-            numero_saques += 1
-            print(f"Saque de R$ {valor_a_sacar:.2f} realizado com sucesso.")
-        continue
+main()
 
-    if opcao == "e":
-        print(f"""
-    Extrato bancário
--------------------------
-    
-{extrato if extrato else "Não foram realizadas movimentações."}
-Saldo atual: R$ {saldo:.2f}
-    
--------------------------
-    \n
-    """)
-        
-
-    elif opcao == "q":
-        print("Saindo...")
-        break
-
-    else:
-        print("Opção inválida.")
